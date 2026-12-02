@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "db:clean": "node --env-file=.env.local supabase/scripts/manage-seed.js clean",
+    "db:seed": "node --env-file=.env.local supabase/scripts/manage-seed.js seed",
+    "db:reset": "npm run db:clean && npx supabase db reset --linked --yes && npm run db:seed"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
