@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
+import { ModalShell } from '../ui/MotionPrimitives';
 
 export default function QuizFormModal({ initialData, modules, onClose, onSubmit }) {
   const isEdit = Boolean(initialData);
@@ -37,29 +38,35 @@ export default function QuizFormModal({ initialData, modules, onClose, onSubmit 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-slate-900">
-            {isEdit ? 'Edit Paket Soal' : 'Buat Paket Soal Baru'}
-          </h3>
+    <ModalShell onClose={onClose} maxWidth="max-w-md">
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h3 className="text-lg font-bold text-slate-50">
+              {isEdit ? 'Edit Paket Soal' : 'Buat Paket Soal Baru'}
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Atur judul paket latihan dan kaitkan dengan modul pembelajaran
+            </p>
+          </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+          <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               Judul Paket Soal
             </label>
             <input
@@ -67,23 +74,25 @@ export default function QuizFormModal({ initialData, modules, onClose, onSubmit 
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Latihan Simple Present Tense"
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="Contoh: Latihan Grammar Excelish"
+              className="input-dark"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               Terkait Modul (opsional)
             </label>
             <select
               value={moduleId}
               onChange={(e) => setModuleId(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="input-dark"
             >
-              <option value="">-- Tidak terikat modul --</option>
+              <option value="" className="bg-[#0B1324] text-slate-300">
+                -- Tidak terikat modul --
+              </option>
               {modules.map((mod) => (
-                <option key={mod.id} value={mod.id}>
+                <option key={mod.id} value={mod.id} className="bg-[#0B1324] text-slate-100">
                   {mod.title}
                 </option>
               ))}
@@ -91,35 +100,27 @@ export default function QuizFormModal({ initialData, modules, onClose, onSubmit 
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Deskripsi</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Penjelasan singkat materi yang diujikan..."
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="input-dark resize-none"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.07]">
+            <button type="button" onClick={onClose} className="btn-secondary">
               Batal
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="btn-primary">
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Buat Paket'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }

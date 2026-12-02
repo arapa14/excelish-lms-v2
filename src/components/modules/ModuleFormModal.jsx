@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { X, Upload, FileText, Trash2, Loader2 } from 'lucide-react';
+import { X, Upload, FileText, Trash2, Loader2, CheckCircle2 } from 'lucide-react';
+import { ModalShell } from '../ui/MotionPrimitives';
 
 const PRESET_CATEGORIES = ['Grammar', 'Vocabulary', 'Reading', 'Excel', 'General'];
 
@@ -66,41 +67,49 @@ export default function ModuleFormModal({ initialData, onClose, onSubmit }) {
   const hasExistingFile = Boolean(initialData?.file_url && !removeFile && !file);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-lg p-6 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-slate-900">
-            {isEdit ? 'Edit Modul' : 'Tambah Modul Baru'}
-          </h3>
+    <ModalShell onClose={onClose} maxWidth="max-w-lg">
+      <div className="p-6">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h3 className="text-lg font-bold text-slate-50">
+              {isEdit ? 'Edit Modul' : 'Tambah Modul Baru'}
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Lengkapi informasi materi dan lampirkan dokumen PDF
+            </p>
+          </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+          <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Judul Modul</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              Judul Modul
+            </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Basic English Tenses"
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="Contoh: Modul Ajar Grammar Excelish"
+              className="input-dark"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Kategori</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Kategori</label>
             <input
               type="text"
               list="module-categories"
@@ -108,7 +117,7 @@ export default function ModuleFormModal({ initialData, onClose, onSubmit }) {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               placeholder="Pilih atau ketik kategori baru"
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="input-dark"
             />
             <datalist id="module-categories">
               {PRESET_CATEGORIES.map((cat) => (
@@ -118,47 +127,63 @@ export default function ModuleFormModal({ initialData, onClose, onSubmit }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Deskripsi</label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Ringkasan materi yang dipelajari dalam modul ini..."
-              className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="input-dark resize-none"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               File Materi (PDF, maks. 10 MB)
             </label>
 
             {hasExistingFile && (
-              <div className="mb-2 p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <FileText className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span className="text-xs text-slate-700 truncate">
+              <div className="mb-2.5 p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="p-1.5 rounded-lg bg-sky-500/15 text-sky-400 shrink-0">
+                    <FileText className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs text-slate-300 truncate">
                     {initialData.file_url}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setRemoveFile(true)}
-                  className="text-xs text-red-600 hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                  className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 shrink-0 cursor-pointer transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  Hapus PDF
+                  Hapus
                 </button>
               </div>
             )}
 
-            <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-5 cursor-pointer transition bg-slate-50/50">
-              <Upload className="w-6 h-6 text-slate-400 mb-1.5" />
-              <span className="text-sm font-medium text-slate-700">
-                {file ? file.name : hasExistingFile ? 'Klik untuk mengganti file PDF' : 'Pilih file PDF'}
+            <label
+              className={`flex flex-col items-center justify-center border border-dashed rounded-xl p-5 cursor-pointer transition ${
+                file
+                  ? 'border-emerald-400/50 bg-emerald-500/[0.06]'
+                  : 'border-white/[0.15] hover:border-sky-400/50 bg-slate-950/40 hover:bg-sky-500/[0.04]'
+              }`}
+            >
+              {file ? (
+                <CheckCircle2 className="w-6 h-6 text-emerald-400 mb-1.5" />
+              ) : (
+                <Upload className="w-6 h-6 text-slate-400 mb-1.5" />
+              )}
+              <span className="text-sm font-medium text-slate-200 text-center break-all">
+                {file
+                  ? file.name
+                  : hasExistingFile
+                  ? 'Klik untuk mengganti file PDF'
+                  : 'Pilih file PDF dari perangkat'}
               </span>
-              <span className="text-xs text-slate-500 mt-0.5">
-                {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : 'Format .pdf'}
+              <span className="text-xs text-slate-500 mt-1">
+                {file ? `${(file.size / 1024 / 1024).toFixed(2)} MB` : 'Format .pdf (maks. 10 MB)'}
               </span>
               <input
                 type="file"
@@ -169,25 +194,17 @@ export default function ModuleFormModal({ initialData, onClose, onSubmit }) {
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.07]">
+            <button type="button" onClick={onClose} className="btn-secondary">
               Batal
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
-            >
+            <button type="submit" disabled={saving} className="btn-primary">
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               {saving ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Buat Modul'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </ModalShell>
   );
 }

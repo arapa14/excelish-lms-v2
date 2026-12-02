@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,9 +9,11 @@ import {
   RotateCcw,
   Award,
   Loader2,
+  Sparkles,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../hooks/useAuth';
+import { PageTransition } from '../../components/ui/MotionPrimitives';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -117,6 +120,7 @@ export default function QuizRunner() {
     }
 
     setResult({ score, totalCorrect, totalQuestions });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleRetry = () => {
@@ -128,130 +132,139 @@ export default function QuizRunner() {
 
   if (loading) {
     return (
-      <div className="py-20 flex justify-center">
-        <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
+      <div className="py-24 flex justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-sky-400" />
       </div>
     );
   }
 
   if (error || !quiz) {
     return (
-      <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-xl p-6 text-center space-y-3">
-        <p className="text-sm text-red-600">{error || 'Paket soal tidak ditemukan.'}</p>
-        <Link
-          to="/quizzes"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:underline"
-        >
+      <PageTransition className="max-w-xl mx-auto glass-card p-8 text-center space-y-4">
+        <p className="text-sm text-rose-300">{error || 'Paket soal tidak ditemukan.'}</p>
+        <Link to="/quizzes" className="btn-secondary">
           <ArrowLeft className="w-4 h-4" />
           Kembali ke Latihan Soal
         </Link>
-      </div>
+      </PageTransition>
     );
   }
 
   if (questions.length === 0) {
     return (
-      <div className="max-w-xl mx-auto bg-white border border-slate-200 rounded-xl p-8 text-center space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">{quiz.title}</h2>
-        <p className="text-sm text-slate-500">Paket latihan ini belum memiliki butir pertanyaan.</p>
-        <Link
-          to="/quizzes"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-sm font-medium hover:bg-slate-200"
-        >
+      <PageTransition className="max-w-xl mx-auto glass-card p-8 text-center space-y-4">
+        <h2 className="text-lg font-bold text-slate-100">{quiz.title}</h2>
+        <p className="text-sm text-slate-400">
+          Paket latihan ini belum memiliki butir pertanyaan.
+        </p>
+        <Link to="/quizzes" className="btn-secondary">
           <ArrowLeft className="w-4 h-4" />
           Kembali
         </Link>
-      </div>
+      </PageTransition>
     );
   }
 
-  // Tampilan Hasil & Pembahasan
+  // Layar Hasil & Pembahasan
   if (result) {
     const passed = result.score >= 70;
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 text-center">
+      <PageTransition className="max-w-3xl mx-auto space-y-6">
+        <div className="glass-card p-7 sm:p-9 text-center relative overflow-hidden">
           <div
-            className={`w-14 h-14 mx-auto rounded-full flex items-center justify-center mb-3 ${
-              passed ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'
+            className={`pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-80 h-56 rounded-full blur-3xl ${
+              passed ? 'bg-emerald-500/20' : 'bg-amber-500/20'
             }`}
-          >
-            <Award className="w-7 h-7" />
-          </div>
-          <h1 className="text-xl font-bold text-slate-900">{quiz.title}</h1>
-          <p className="text-4xl font-extrabold text-slate-900 mt-3">
-            {Math.round(result.score)}%
-          </p>
-          <p className="text-sm text-slate-500 mt-1">
-            Benar {result.totalCorrect} dari {result.totalQuestions} soal
-          </p>
+          />
 
-          <div className="flex flex-wrap justify-center gap-3 mt-6">
-            <button
-              onClick={handleRetry}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium cursor-pointer"
+          <div className="relative z-10">
+            <div
+              className={`w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 border ${
+                passed
+                  ? 'bg-emerald-500/15 text-emerald-400 border-emerald-400/30 shadow-[0_0_30px_-6px_rgba(16,185,129,0.5)]'
+                  : 'bg-amber-500/15 text-amber-400 border-amber-400/30 shadow-[0_0_30px_-6px_rgba(245,158,11,0.5)]'
+              }`}
             >
-              <RotateCcw className="w-4 h-4" />
-              Ulangi Latihan
-            </button>
-            <Link
-              to="/quizzes"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Kembali ke Daftar
-            </Link>
+              <Award className="w-8 h-8" />
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.09] text-slate-300 mb-2">
+              <Sparkles className="w-3 h-3 text-sky-400" />
+              {passed ? 'Hasil Sangat Baik!' : 'Terus Berlatih!'}
+            </span>
+
+            <h1 className="text-xl font-bold text-slate-100">{quiz.title}</h1>
+            <p className="text-5xl font-extrabold text-gradient tabular-nums mt-4">
+              {Math.round(result.score)}%
+            </p>
+            <p className="text-sm text-slate-400 mt-2">
+              Benar <span className="text-slate-100 font-semibold">{result.totalCorrect}</span> dari{' '}
+              <span className="text-slate-100 font-semibold">{result.totalQuestions}</span> soal
+            </p>
+
+            <div className="flex flex-wrap justify-center gap-3 mt-7">
+              <button type="button" onClick={handleRetry} className="btn-primary">
+                <RotateCcw className="w-4 h-4" />
+                Ulangi Latihan
+              </button>
+              <Link to="/quizzes" className="btn-secondary">
+                <ArrowLeft className="w-4 h-4" />
+                Kembali ke Daftar
+              </Link>
+            </div>
           </div>
         </div>
 
         {/* Pembahasan tiap soal */}
         <div className="space-y-4">
-          <h2 className="text-base font-semibold text-slate-900">Pembahasan Jawaban</h2>
+          <h2 className="text-base font-bold text-slate-100 tracking-tight">
+            Pembahasan Jawaban
+          </h2>
+
           {questions.map((q, idx) => {
             const userAnswer = answers[q.id];
             const isCorrect = userAnswer === q.correct_option_index;
             const opts = Array.isArray(q.options) ? q.options : [];
 
             return (
-              <div
-                key={q.id}
-                className="bg-white border border-slate-200 rounded-xl p-5 space-y-3"
-              >
+              <div key={q.id} className="glass-card p-5 space-y-3.5">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-semibold text-slate-900">
-                    {idx + 1}. {q.question_text}
+                  <p className="text-sm font-semibold text-slate-100 leading-relaxed">
+                    <span className="text-sky-400 mr-1.5">{idx + 1}.</span>
+                    {q.question_text}
                   </p>
                   {isCorrect ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-1 rounded-full shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Benar
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 bg-red-50 px-2.5 py-1 rounded-full shrink-0">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-300 bg-rose-500/15 border border-rose-500/25 px-2.5 py-1 rounded-full shrink-0">
                       <XCircle className="w-3.5 h-3.5" />
                       Salah
                     </span>
                   )}
                 </div>
 
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {opts.map((opt, optIdx) => {
                     const isRightOpt = optIdx === q.correct_option_index;
                     const isPickedWrong = optIdx === userAnswer && !isRightOpt;
 
-                    let style = 'border-slate-200 bg-white text-slate-700';
+                    let style = 'border-white/[0.07] bg-white/[0.02] text-slate-300';
                     if (isRightOpt) {
-                      style = 'border-emerald-300 bg-emerald-50 text-emerald-900 font-medium';
+                      style =
+                        'border-emerald-400/40 bg-emerald-500/15 text-emerald-200 font-medium';
                     } else if (isPickedWrong) {
-                      style = 'border-red-300 bg-red-50 text-red-800';
+                      style = 'border-rose-500/40 bg-rose-500/15 text-rose-200';
                     }
 
                     return (
                       <div
                         key={optIdx}
-                        className={`px-3.5 py-2 rounded-lg border text-sm flex items-center gap-2 ${style}`}
+                        className={`px-3.5 py-2.5 rounded-xl border text-sm flex items-center gap-2.5 ${style}`}
                       >
-                        <span className="font-semibold">{OPTION_LETTERS[optIdx]}.</span>
+                        <span className="font-bold text-xs">{OPTION_LETTERS[optIdx]}.</span>
                         <span>{opt}</span>
                       </div>
                     );
@@ -259,8 +272,8 @@ export default function QuizRunner() {
                 </div>
 
                 {q.explanation && (
-                  <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-700">
-                    <span className="font-semibold text-slate-900">Pembahasan: </span>
+                  <div className="p-3.5 rounded-xl bg-sky-500/[0.07] border border-sky-400/20 text-xs text-slate-300 leading-relaxed">
+                    <span className="font-semibold text-sky-300">Pembahasan: </span>
                     {q.explanation}
                   </div>
                 )}
@@ -268,56 +281,65 @@ export default function QuizRunner() {
             );
           })}
         </div>
-      </div>
+      </PageTransition>
     );
   }
 
-  // Tampilan Pengerjaan Kuis
+  // Layar Pengerjaan Kuis
   const currentQuestion = questions[currentIndex];
   const currentOptions = Array.isArray(currentQuestion.options) ? currentQuestion.options : [];
   const answeredCount = Object.keys(answers).length;
   const progressPercent = Math.round((answeredCount / questions.length) * 100);
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
+    <PageTransition className="max-w-3xl mx-auto space-y-5">
       <div className="flex items-center justify-between gap-4">
         <Link
           to="/quizzes"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-400 hover:text-sky-300 transition"
         >
           <ArrowLeft className="w-4 h-4" />
-          Keluar
+          Keluar dari Latihan
         </Link>
-        <span className="text-xs font-medium text-slate-500">
+        <span className="text-xs font-medium px-3 py-1 rounded-full bg-white/[0.05] border border-white/[0.08] text-slate-300 tabular-nums">
           Terjawab {answeredCount} / {questions.length}
         </span>
       </div>
 
-      {/* Header & Progress Bar */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h1 className="text-lg font-bold text-slate-900">{quiz.title}</h1>
-        <div className="mt-3 w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-emerald-600 transition-all"
-            style={{ width: `${progressPercent}%` }}
+      {/* Header & Progress */}
+      <div className="glass-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-lg font-bold text-slate-50">{quiz.title}</h1>
+          <span className="text-xs font-semibold text-sky-400 tabular-nums">
+            {progressPercent}%
+          </span>
+        </div>
+
+        <div className="mt-3 w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-white/[0.06]">
+          <motion.div
+            className="h-full bg-gradient-to-r from-blue-600 to-cyan-400 shadow-[0_0_12px_rgba(56,189,248,0.6)]"
+            initial={false}
+            animate={{ width: `${progressPercent}%` }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           />
         </div>
 
         {/* Navigasi Nomor Soal */}
-        <div className="flex flex-wrap gap-1.5 mt-4">
+        <div className="flex flex-wrap gap-2 mt-4">
           {questions.map((q, idx) => {
             const isActive = idx === currentIndex;
             const isAnswered = answers[q.id] !== undefined;
             return (
               <button
                 key={q.id}
+                type="button"
                 onClick={() => setCurrentIndex(idx)}
-                className={`w-8 h-8 rounded-lg text-xs font-semibold cursor-pointer transition ${
+                className={`w-9 h-9 rounded-xl text-xs font-semibold border cursor-pointer transition-all tabular-nums ${
                   isActive
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-gradient-to-br from-blue-600 to-cyan-500 text-white border-sky-300/50 shadow-[0_0_16px_-3px_rgba(56,189,248,0.6)]'
                     : isAnswered
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-sky-500/15 text-sky-300 border-sky-400/30 hover:bg-sky-500/25'
+                    : 'bg-white/[0.03] text-slate-400 border-white/[0.08] hover:bg-white/[0.07] hover:text-slate-200'
                 }`}
               >
                 {idx + 1}
@@ -328,56 +350,69 @@ export default function QuizRunner() {
       </div>
 
       {submitError && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-sm text-rose-300">
           {submitError}
         </div>
       )}
 
       {/* Kartu Pertanyaan Aktif */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
-            Soal {currentIndex + 1} dari {questions.length}
-          </span>
-          <h2 className="text-base sm:text-lg font-semibold text-slate-900 mt-1">
-            {currentQuestion.question_text}
-          </h2>
-        </div>
+      <div className="glass-card p-6 sm:p-7 overflow-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentQuestion.id}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="space-y-5"
+          >
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-sky-400">
+                Soal {currentIndex + 1} dari {questions.length}
+              </span>
+              <h2 className="text-base sm:text-lg font-bold text-slate-50 mt-1.5 leading-relaxed">
+                {currentQuestion.question_text}
+              </h2>
+            </div>
 
-        <div className="space-y-2.5">
-          {currentOptions.map((opt, optIdx) => {
-            const isSelected = answers[currentQuestion.id] === optIdx;
-            return (
-              <button
-                key={optIdx}
-                type="button"
-                onClick={() => handleSelectOption(currentQuestion.id, optIdx)}
-                className={`w-full text-left px-4 py-3 rounded-xl border text-sm flex items-center gap-3 cursor-pointer transition ${
-                  isSelected
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-900 font-medium'
-                    : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700'
-                }`}
-              >
-                <span
-                  className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
-                    isSelected ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {OPTION_LETTERS[optIdx]}
-                </span>
-                <span>{opt}</span>
-              </button>
-            );
-          })}
-        </div>
+            <div className="space-y-2.5">
+              {currentOptions.map((opt, optIdx) => {
+                const isSelected = answers[currentQuestion.id] === optIdx;
+                return (
+                  <button
+                    key={optIdx}
+                    type="button"
+                    onClick={() => handleSelectOption(currentQuestion.id, optIdx)}
+                    className={`w-full text-left px-4 py-3.5 rounded-xl border text-sm flex items-center gap-3.5 cursor-pointer transition-all active:scale-[0.995] ${
+                      isSelected
+                        ? 'border-sky-400/60 bg-sky-500/15 text-white font-medium shadow-[0_0_24px_-8px_rgba(56,189,248,0.5)]'
+                        : 'border-white/[0.08] bg-white/[0.02] hover:border-white/[0.18] hover:bg-white/[0.05] text-slate-300'
+                    }`}
+                  >
+                    <span
+                      className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${
+                        isSelected
+                          ? 'bg-gradient-to-br from-blue-600 to-cyan-500 text-white'
+                          : 'bg-white/[0.06] text-slate-400'
+                      }`}
+                    >
+                      {OPTION_LETTERS[optIdx]}
+                    </span>
+                    <span>{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
+        </AnimatePresence>
 
-        {/* Tombol Navigasi */}
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+        {/* Navigasi Sebelumnya / Berikutnya / Kumpulkan */}
+        <div className="pt-5 mt-6 border-t border-white/[0.07] flex items-center justify-between gap-3">
           <button
             type="button"
             disabled={currentIndex === 0}
             onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            className="btn-secondary disabled:opacity-35"
           >
             <ArrowLeft className="w-4 h-4" />
             Sebelumnya
@@ -387,7 +422,7 @@ export default function QuizRunner() {
             <button
               type="button"
               onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium cursor-pointer"
+              className="btn-primary"
             >
               Berikutnya
               <ArrowRight className="w-4 h-4" />
@@ -397,7 +432,7 @@ export default function QuizRunner() {
               type="button"
               disabled={submitting}
               onClick={handleSubmitQuiz}
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-medium cursor-pointer"
+              className="btn-primary"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {submitting ? 'Mengumpulkan...' : 'Selesai & Lihat Skor'}
@@ -405,6 +440,6 @@ export default function QuizRunner() {
           )}
         </div>
       </div>
-    </div>
+    </PageTransition>
   );
 }

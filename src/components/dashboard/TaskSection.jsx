@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Plus,
   Pencil,
@@ -9,17 +10,39 @@ import {
   Calendar,
   X,
   Loader2,
+  ListTodo,
 } from 'lucide-react';
+import { ModalShell } from '../ui/MotionPrimitives';
 
 const STATUS_META = {
-  todo: { label: 'To Do', badge: 'bg-slate-100 text-slate-700', next: 'in_progress' },
-  in_progress: { label: 'In Progress', badge: 'bg-amber-100 text-amber-800', next: 'done' },
-  done: { label: 'Selesai', badge: 'bg-emerald-100 text-emerald-700', next: 'todo' },
+  todo: {
+    label: 'To Do',
+    badge: 'bg-slate-500/15 text-slate-300 border-slate-400/20',
+    next: 'in_progress',
+  },
+  in_progress: {
+    label: 'In Progress',
+    badge: 'bg-amber-500/15 text-amber-300 border-amber-400/25',
+    next: 'done',
+  },
+  done: {
+    label: 'Selesai',
+    badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+    next: 'todo',
+  },
 };
 
 const EMPTY_FORM = { title: '', description: '', status: 'todo', due_date: '' };
 
-export default function TaskSection({ tasks, loading, onAdd, onUpdate, onDelete }) {
+function isOverdue(dueDate, status) {
+  if (!dueDate || status === 'done') return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(`${dueDate}T00:00:00`);
+  return target < today;
+}
+
+export default function TaskSection({ tasks, loading, error, onAdd, onUpdate, onDelete }) {
   const [filter, setFilter] = useState('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -83,229 +106,270 @@ export default function TaskSection({ tasks, loading, onAdd, onUpdate, onDelete 
     await onDelete(id);
   };
 
+  const filterTabs = [
+    { key: 'all', label: `Semua (${tasks.length})` },
+    { key: 'todo', label: 'To Do' },
+    { key: 'in_progress', label: 'In Progress' },
+    { key: 'done', label: 'Selesai' },
+  ];
+
   return (
-    <section className="bg-white border border-slate-200 rounded-xl p-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+    <section className="glass-card p-5 sm:p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">To-Do List Belajar</h2>
-          <p className="text-xs text-slate-500">
-            Klik ikon status di kiri untuk memperbarui progres dengan cepat
+          <h2 className="text-lg font-bold text-slate-50 tracking-tight">
+            To-Do List Belajar
+          </h2>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Klik ikon status di kiri untuk memperbarui progres secara instan
           </p>
         </div>
 
-        <button
-          onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium cursor-pointer transition"
-        >
+        <button type="button" onClick={openCreateModal} className="btn-primary">
           <Plus className="w-4 h-4" />
           Tambah Task
         </button>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {[
-          { key: 'all', label: `Semua (${tasks.length})` },
-          { key: 'todo', label: 'To Do' },
-          { key: 'in_progress', label: 'In Progress' },
-          { key: 'done', label: 'Selesai' },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setFilter(tab.key)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition ${
-              filter === tab.key
-                ? 'bg-emerald-600 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Filter Pills */}
+      <div className="flex flex-wrap gap-2 mb-5">
+        {filterTabs.map((tab) => {
+          const active = filter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilter(tab.key)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border cursor-pointer transition-all ${
+                active
+                  ? 'bg-sky-500/15 text-sky-300 border-sky-400/35 shadow-[0_0_16px_-4px_rgba(56,189,248,0.45)]'
+                  : 'bg-white/[0.03] text-slate-400 border-white/[0.08] hover:text-slate-200 hover:bg-white/[0.06]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
+
+      {error && (
+        <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300">
+          {error}
+        </div>
+      )}
 
       {/* Daftar Task */}
       {loading ? (
-        <div className="py-10 flex justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-emerald-600" />
+        <div className="py-12 flex justify-center">
+          <Loader2 className="w-6 h-6 animate-spin text-sky-400" />
         </div>
       ) : filteredTasks.length === 0 ? (
-        <div className="py-10 text-center border border-dashed border-slate-200 rounded-lg">
-          <p className="text-sm text-slate-500">Belum ada task pada kategori ini.</p>
+        <div className="py-12 text-center border border-dashed border-white/[0.1] rounded-xl bg-white/[0.01]">
+          <ListTodo className="w-8 h-8 text-slate-600 mx-auto mb-2.5" />
+          <p className="text-sm font-medium text-slate-300">Belum ada task pada kategori ini</p>
+          <p className="text-xs text-slate-500 mt-1">
+            Tambahkan target belajarmu agar progres lebih terarah.
+          </p>
         </div>
       ) : (
-        <ul className="divide-y divide-slate-100">
-          {filteredTasks.map((task) => {
-            const meta = STATUS_META[task.status] ?? STATUS_META.todo;
-            return (
-              <li
-                key={task.id}
-                className="py-3.5 flex items-start justify-between gap-3 group"
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <button
-                    onClick={() => handleCycleStatus(task)}
-                    title="Ubah status"
-                    className="mt-0.5 text-slate-400 hover:text-emerald-600 cursor-pointer transition shrink-0"
-                  >
-                    {task.status === 'done' ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    ) : task.status === 'in_progress' ? (
-                      <Clock className="w-5 h-5 text-amber-500" />
-                    ) : (
-                      <Circle className="w-5 h-5" />
-                    )}
-                  </button>
+        <ul className="space-y-2.5">
+          <AnimatePresence initial={false}>
+            {filteredTasks.map((task) => {
+              const meta = STATUS_META[task.status] ?? STATUS_META.todo;
+              const overdue = isOverdue(task.due_date, task.status);
 
-                  <div className="min-w-0">
-                    <p
-                      className={`text-sm font-medium ${
-                        task.status === 'done'
-                          ? 'line-through text-slate-400'
-                          : 'text-slate-900'
-                      }`}
+              return (
+                <motion.li
+                  key={task.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.22 }}
+                  className="p-3.5 sm:p-4 rounded-xl bg-white/[0.025] hover:bg-white/[0.05] border border-white/[0.06] hover:border-sky-400/25 flex items-start justify-between gap-3 transition-colors group"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => handleCycleStatus(task)}
+                      title="Ubah status"
+                      className="mt-0.5 text-slate-500 hover:text-sky-400 active:scale-90 cursor-pointer transition shrink-0"
                     >
-                      {task.title}
-                    </p>
-                    {task.description && (
-                      <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">
-                        {task.description}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                      <span
-                        className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${meta.badge}`}
-                      >
-                        {meta.label}
-                      </span>
-                      {task.due_date && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-                          <Calendar className="w-3 h-3" />
-                          {task.due_date}
-                        </span>
+                      {task.status === 'done' ? (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                      ) : task.status === 'in_progress' ? (
+                        <Clock className="w-5 h-5 text-amber-400" />
+                      ) : (
+                        <Circle className="w-5 h-5" />
                       )}
+                    </button>
+
+                    <div className="min-w-0">
+                      <p
+                        className={`text-sm font-medium transition-colors ${
+                          task.status === 'done'
+                            ? 'line-through text-slate-500'
+                            : 'text-slate-100'
+                        }`}
+                      >
+                        {task.title}
+                      </p>
+                      {task.description && (
+                        <p className="text-xs text-slate-400 mt-1 line-clamp-2">
+                          {task.description}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        <span
+                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${meta.badge}`}
+                        >
+                          {meta.label}
+                        </span>
+                        {task.due_date && (
+                          <span
+                            className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full ${
+                              overdue
+                                ? 'bg-rose-500/15 text-rose-300 border border-rose-500/25'
+                                : 'text-slate-400'
+                            }`}
+                          >
+                            <Calendar className="w-3 h-3" />
+                            {task.due_date}
+                            {overdue && ' (Terlewat)'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    onClick={() => openEditModal(task)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
-                    title="Edit task"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDelete(task.id)}
-                    className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
-                    title="Hapus task"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(task)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-sky-300 hover:bg-white/[0.06] cursor-pointer transition"
+                      title="Edit task"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(task.id)}
+                      className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition"
+                      title="Hapus task"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </motion.li>
+              );
+            })}
+          </AnimatePresence>
         </ul>
       )}
 
       {/* Modal Tambah / Edit Task */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-          <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-slate-900">
-                {editingTask ? 'Edit Task' : 'Tambah Task Baru'}
-              </h3>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {formError && (
-              <div className="mb-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
-                {formError}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Judul</label>
-                <input
-                  type="text"
-                  required
-                  value={form.title}
-                  onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  placeholder="Contoh: Selesaikan modul Grammar Bab 1"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Deskripsi (opsional)
-                </label>
-                <textarea
-                  rows={3}
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Catatan tambahan..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                  <select
-                    value={form.status}
-                    onChange={(e) => setForm({ ...form, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  >
-                    <option value="todo">To Do</option>
-                    <option value="in_progress">In Progress</option>
-                    <option value="done">Selesai</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Tenggat Waktu
-                  </label>
-                  <input
-                    type="date"
-                    value={form.due_date}
-                    onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
+      <AnimatePresence>
+        {modalOpen && (
+          <ModalShell onClose={() => setModalOpen(false)} maxWidth="max-w-md">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="text-lg font-bold text-slate-50">
+                  {editingTask ? 'Edit Task' : 'Tambah Task Baru'}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer transition"
                 >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
-                >
-                  {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Simpan
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              {formError && (
+                <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300">
+                  {formError}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Judul</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="Contoh: Selesaikan modul Grammar Bab 1"
+                    className="input-dark"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    Deskripsi (opsional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={form.description}
+                    onChange={(e) => setForm({ ...form, description: e.target.value })}
+                    placeholder="Catatan tambahan..."
+                    className="input-dark resize-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                      Status
+                    </label>
+                    <select
+                      value={form.status}
+                      onChange={(e) => setForm({ ...form, status: e.target.value })}
+                      className="input-dark"
+                    >
+                      <option value="todo" className="bg-[#0B1324] text-slate-100">
+                        To Do
+                      </option>
+                      <option value="in_progress" className="bg-[#0B1324] text-slate-100">
+                        In Progress
+                      </option>
+                      <option value="done" className="bg-[#0B1324] text-slate-100">
+                        Selesai
+                      </option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                      Tenggat Waktu
+                    </label>
+                    <input
+                      type="date"
+                      value={form.due_date}
+                      onChange={(e) => setForm({ ...form, due_date: e.target.value })}
+                      className="input-dark"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.07]">
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="btn-secondary"
+                  >
+                    Batal
+                  </button>
+                  <button type="submit" disabled={saving} className="btn-primary">
+                    {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {saving ? 'Menyimpan...' : 'Simpan'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </ModalShell>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

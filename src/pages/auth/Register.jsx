@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, Loader2 } from 'lucide-react';
+import { motion } from 'motion/react';
+import { BookOpen, Loader2, ArrowRight, Sparkles } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import PasswordInput from '../../components/ui/PasswordInput';
 
 export default function Register() {
   const { signUp } = useAuth();
@@ -37,7 +39,6 @@ export default function Register() {
       return;
     }
 
-    // Jika Confirm Email aktif di Supabase, session masih null sampai email diverifikasi
     if (!data.session) {
       setInfo('Pendaftaran berhasil! Cek kotak masuk email kamu untuk verifikasi akun sebelum login.');
       setSubmitting(false);
@@ -48,85 +49,117 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="p-2 bg-emerald-600 text-white rounded-xl">
-            <BookOpen className="w-5 h-5" />
+    <div className="min-h-screen flex items-center justify-center bg-[#030712] px-4 py-10 relative overflow-hidden">
+      {/* Ambient Glow */}
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[360px] rounded-full bg-blue-600/20 blur-[130px]" />
+      <div className="pointer-events-none absolute bottom-0 left-1/4 w-[380px] h-[300px] rounded-full bg-cyan-500/10 blur-[120px]" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="w-full max-w-md glass-card p-7 sm:p-8 relative z-10"
+      >
+        <div className="mb-7">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-400/20 text-[11px] font-medium text-sky-300 mb-4">
+            <Sparkles className="w-3 h-3" />
+            Bergabung Gratis
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Buat Akun Baru</h1>
-            <p className="text-xs text-slate-500">Mulai belajar di Excelish LMS v2</p>
+
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-[0_0_24px_-4px_rgba(56,189,248,0.65)]">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gradient tracking-tight">Buat Akun Baru</h1>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Mulai perjalanan belajarmu di Excelish LMS
+              </p>
+            </div>
           </div>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300"
+          >
             {error}
-          </div>
+          </motion.div>
         )}
 
         {info && (
-          <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700">
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300"
+          >
             {info}
-          </div>
+          </motion.div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Nama Lengkap</label>
             <input
               type="text"
               required
+              autoComplete="name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Nama lengkap kamu"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="input-dark"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Email</label>
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="input-dark"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
-            <input
-              type="password"
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+            <PasswordInput
               required
               minLength={6}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-medium text-sm flex items-center justify-center gap-2 cursor-pointer transition"
-          >
-            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-            {submitting ? 'Mendaftar...' : 'Daftar'}
+          <button type="submit" disabled={submitting} className="btn-primary w-full mt-2">
+            {submitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Mendaftar...
+              </>
+            ) : (
+              <>
+                Daftar Sekarang
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-xs text-slate-400">
           Sudah punya akun?{' '}
-          <Link to="/login" className="font-medium text-emerald-600 hover:underline">
+          <Link to="/login" className="font-semibold text-sky-400 hover:text-sky-300 transition">
             Masuk di sini
           </Link>
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }
