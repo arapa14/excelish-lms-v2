@@ -5,6 +5,7 @@ import MainLayout from './components/layout/MainLayout';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/dashboard/Dashboard';
+import Modules from './pages/modules/Modules';
 
 function App() {
   return (
@@ -21,7 +22,7 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/modules" element={<h1 className="text-2xl font-bold">Modul Pembelajaran</h1>} />
+              <Route path="/modules" element={<Modules />} />
               <Route path="/quizzes" element={<h1 className="text-2xl font-bold">Latihan Soal</h1>} />
 
               {/* Route Khusus Admin */}
