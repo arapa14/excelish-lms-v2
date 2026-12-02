@@ -4,6 +4,7 @@ import { PublicRoute, ProtectedRoute, AdminRoute } from './components/guards/Rou
 import MainLayout from './components/layout/MainLayout';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import Dashboard from './pages/dashboard/Dashboard';
 
 function App() {
   return (
@@ -19,7 +20,7 @@ function App() {
           {/* Route Terproteksi (User & Admin) */}
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
-              <Route path="/dashboard" element={<h1 className="text-2xl font-bold">Dashboard</h1>} />
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/modules" element={<h1 className="text-2xl font-bold">Modul Pembelajaran</h1>} />
               <Route path="/quizzes" element={<h1 className="text-2xl font-bold">Latihan Soal</h1>} />
 
