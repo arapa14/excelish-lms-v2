@@ -1,17 +1,40 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import { PublicRoute, ProtectedRoute, AdminRoute } from './components/guards/RouteGuards';
+import MainLayout from './components/layout/MainLayout';
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<div className="p-8">Halaman Login</div>} />
-        <Route path="/register" element={<div className="p-8">Halaman Register</div>} />
-        <Route path="/dashboard" element={<div className="p-8">Dashboard</div>} />
-        <Route path="/modules" element={<div className="p-8">Modul Pembelajaran</div>} />
-        <Route path="/quizzes" element={<div className="p-8">Latihan Soal</div>} />
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Route Publik (Auth) */}
+          <Route element={<PublicRoute />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
+
+          {/* Route Terproteksi (User & Admin) */}
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MainLayout />}>
+              <Route path="/dashboard" element={<h1 className="text-2xl font-bold">Dashboard</h1>} />
+              <Route path="/modules" element={<h1 className="text-2xl font-bold">Modul Pembelajaran</h1>} />
+              <Route path="/quizzes" element={<h1 className="text-2xl font-bold">Latihan Soal</h1>} />
+
+              {/* Route Khusus Admin */}
+              <Route element={<AdminRoute />}>
+                <Route path="/admin/users" element={<h1 className="text-2xl font-bold">Manajemen User</h1>} />
+              </Route>
+            </Route>
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
